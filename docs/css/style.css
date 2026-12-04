@@ -1,0 +1,718 @@
+/**
+ * 斗地主样式文件
+ * 支持国风/卡通双主题
+ * 竖屏优先响应式设计
+ */
+
+/* ========== CSS变量定义 ========== */
+:root {
+    /* 国风主题 - 高级赌场风 */
+    --guofeng-bg: radial-gradient(ellipse 140% 108% at 50% 30%, #1a9850 0%, #127840 28%, #0c4e2c 58%, #07180e 100%);
+    --guofeng-table: #1a9850;
+    --guofeng-card-bg: #fffcf8;
+    --guofeng-card-border: #e8b840;
+    --guofeng-text: #f3e9cf;
+    --guofeng-accent: #e8b840;
+    --guofeng-btn-bg: linear-gradient(180deg, #3d4f3b 0%, #213325 100%);
+    --guofeng-btn-text: #f4e2a6;
+    --guofeng-modal-bg: linear-gradient(165deg, #1a5c38 0%, #0c3622 100%);
+    --guofeng-modal-border: #e0b840;
+
+    /* 卡通主题 */
+    --cartoon-bg: linear-gradient(135deg, #87ceeb 0%, #98d8c8 50%, #7fcdcd 100%);
+    --cartoon-table: #98d8c8;
+    --cartoon-card-bg: #ffffff;
+    --cartoon-card-border: #3498db;
+    --cartoon-text: #2c3e50;
+    --cartoon-accent: #3498db;
+    --cartoon-btn-bg: #3498db;
+    --cartoon-btn-text: #ffffff;
+    --cartoon-modal-bg: #ffffff;
+    --cartoon-modal-border: #3498db;
+
+    /* 通用变量 */
+    --transition-fast: 0.15s ease;
+    --transition-normal: 0.3s ease;
+    --shadow-light: 0 2px 8px rgba(0, 0, 0, 0.1);
+    --shadow-medium: 0 4px 16px rgba(0, 0, 0, 0.2);
+    --shadow-heavy: 0 8px 32px rgba(0, 0, 0, 0.3);
+    --border-radius: 8px;
+}
+
+/* ========== 基础重置 ========== */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+}
+
+body {
+    font-family: "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+    transition: background var(--transition-normal);
+}
+
+/* 国风主题 */
+body[data-theme="guofeng"] {
+    background: var(--guofeng-bg);
+    color: var(--guofeng-text);
+}
+
+/* 卡通主题 */
+body[data-theme="cartoon"] {
+    background: var(--cartoon-bg);
+    color: var(--cartoon-text);
+}
+
+/* ========== 主容器 ========== */
+#app {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+}
+
+/* ========== 游戏容器 ========== */
+.game-container {
+    flex: 1;
+    position: relative;
+    overflow: hidden;
+}
+
+#game-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* ========== 顶部信息栏 ========== */
+.game-header {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    height: 44px;
+    z-index: 10;
+}
+
+body[data-theme="guofeng"] .game-header {
+    background: rgba(0, 0, 0, 0.3);
+    border-bottom: 1px solid rgba(201, 162, 39, 0.3);
+}
+
+body[data-theme="cartoon"] .game-header {
+    background: rgba(255, 255, 255, 0.8);
+    border-bottom: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.header-left, .header-right {
+    width: 50px;
+    display: flex;
+    align-items: center;
+}
+
+.header-right {
+    justify-content: flex-end;
+}
+
+.header-center {
+    flex: 1;
+    text-align: center;
+}
+
+.game-title {
+    font-size: 18px;
+    font-weight: bold;
+    letter-spacing: 2px;
+}
+
+.icon-btn {
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    font-size: 20px;
+    cursor: pointer;
+    opacity: 0.8;
+    transition: all var(--transition-fast);
+}
+
+.icon-btn:hover, .icon-btn:active {
+    opacity: 1;
+    transform: scale(1.1);
+}
+
+.icon-btn:not(.active) {
+    opacity: 0.5;
+}
+
+/* ========== 底部控制栏 ========== */
+.game-controls {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 16px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+    z-index: 10;
+}
+
+body[data-theme="guofeng"] .game-controls {
+    background: rgba(0, 0, 0, 0.3);
+    border-top: 1px solid rgba(201, 162, 39, 0.3);
+}
+
+body[data-theme="cartoon"] .game-controls {
+    background: rgba(255, 255, 255, 0.8);
+    border-top: 1px solid rgba(52, 152, 219, 0.3);
+}
+
+.ctrl-btn {
+    padding: 10px 24px;
+    border: none;
+    border-radius: 20px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    font-family: inherit;
+}
+
+body[data-theme="guofeng"] .ctrl-btn {
+    background: var(--guofeng-btn-bg);
+    color: var(--guofeng-btn-text);
+    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+}
+
+body[data-theme="cartoon"] .ctrl-btn {
+    background: var(--cartoon-btn-bg);
+    color: var(--cartoon-btn-text);
+    box-shadow: var(--shadow-light);
+}
+
+.ctrl-btn:hover {
+    transform: translateY(-2px);
+}
+
+.ctrl-btn:active {
+    transform: translateY(0);
+}
+
+.ctrl-btn.primary {
+    padding: 12px 32px;
+}
+
+body[data-theme="guofeng"] .ctrl-btn.primary {
+    background: linear-gradient(to bottom, #c9a227, #a8841f);
+    color: #fff;
+}
+
+body[data-theme="cartoon"] .ctrl-btn.primary {
+    background: #e74c3c;
+}
+
+/* ========== 弹窗样式 ========== */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    backdrop-filter: blur(2px);
+}
+
+.modal.hidden {
+    display: none;
+}
+
+/* 开始界面：减淡遮罩，让玩家进入即看到整张牌桌 */
+#start-modal {
+    background: rgba(0, 0, 0, 0.3);
+}
+
+.modal-content {
+    padding: 24px;
+    border-radius: 16px;
+    max-width: 320px;
+    width: 90%;
+    text-align: center;
+    animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+    from {
+        opacity: 0;
+        transform: scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+body[data-theme="guofeng"] .modal-content {
+    background: var(--guofeng-modal-bg);
+    border: 3px solid var(--guofeng-modal-border);
+    box-shadow: var(--shadow-heavy);
+    color: #4a3728;
+}
+
+body[data-theme="cartoon"] .modal-content {
+    background: var(--cartoon-modal-bg);
+    border: 2px solid var(--cartoon-modal-border);
+    box-shadow: var(--shadow-medium);
+    color: var(--cartoon-text);
+}
+
+.modal-content h2 {
+    font-size: 24px;
+    margin-bottom: 12px;
+}
+
+.modal-content h3 {
+    font-size: 18px;
+    margin-bottom: 16px;
+}
+
+/* 开始弹窗 */
+.start-modal .subtitle {
+    opacity: 0.7;
+    margin-bottom: 20px;
+}
+
+.stats-preview {
+    margin-bottom: 24px;
+}
+
+.stat-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid rgba(0,0,0,0.1);
+}
+
+.stat-row:last-child {
+    border-bottom: none;
+}
+
+.start-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 25px;
+    font-size: 18px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+}
+
+body[data-theme="guofeng"] .start-btn {
+    background: linear-gradient(to bottom, #c9a227, #a8841f);
+    color: white;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+}
+
+body[data-theme="cartoon"] .start-btn {
+    background: #e74c3c;
+    color: white;
+    box-shadow: var(--shadow-medium);
+}
+
+.start-btn:hover {
+    transform: scale(1.02);
+}
+
+/* 叫分弹窗 */
+.jiaofen-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.jiao-btn {
+    padding: 12px 20px;
+    border: 2px solid;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all var(--transition-fast);
+    background: transparent;
+}
+
+body[data-theme="guofeng"] .jiao-btn {
+    border-color: var(--guofeng-accent);
+    color: var(--guofeng-accent);
+}
+
+body[data-theme="cartoon"] .jiao-btn {
+    border-color: var(--cartoon-accent);
+    color: var(--cartoon-accent);
+}
+
+.jiao-btn:hover:not(.disabled) {
+    transform: scale(1.05);
+}
+
+body[data-theme="guofeng"] .jiao-btn:hover:not(.disabled) {
+    background: var(--guofeng-accent);
+    color: white;
+}
+
+body[data-theme="cartoon"] .jiao-btn:hover:not(.disabled) {
+    background: var(--cartoon-accent);
+    color: white;
+}
+
+.jiao-btn.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 游戏结束弹窗 */
+.gameover-modal {
+    padding: 30px;
+}
+
+.gameover-info {
+    margin: 16px 0 24px;
+    line-height: 1.8;
+    opacity: 0.8;
+}
+
+.modal-btns {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+/* 设置弹窗 */
+.settings-modal {
+    text-align: left;
+}
+
+.setting-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.setting-item label {
+    font-weight: 500;
+}
+
+.setting-item select {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+    cursor: pointer;
+    min-width: 100px;
+}
+
+body[data-theme="guofeng"] .setting-item select {
+    border-color: var(--guofeng-modal-border);
+}
+
+body[data-theme="cartoon"] .setting-item select {
+    border-color: var(--cartoon-modal-border);
+}
+
+.close-settings-btn {
+    width: 100%;
+    margin-top: 8px;
+}
+
+/* ========== 提示消息 ========== */
+.toast {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-size: 16px;
+    z-index: 200;
+    animation: toastIn 0.3s ease;
+    pointer-events: none;
+}
+
+@keyframes toastIn {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+body[data-theme="guofeng"] .toast {
+    background: rgba(139, 69, 19, 0.95);
+    color: #ffd700;
+}
+
+body[data-theme="cartoon"] .toast {
+    background: rgba(44, 62, 80, 0.95);
+    color: white;
+}
+
+.toast.hidden {
+    display: none;
+}
+
+/* ========== 出牌特效 ========== */
+/* 炸弹/王炸/特殊牌型特效改由 js/effects.js 在 overlay canvas 上绘制，旧的 emoji 炸弹已移除 */
+
+/* ========== 隐藏类 ========== */
+.hidden {
+    display: none !important;
+}
+
+/* ========== 响应式设计 ========== */
+@media screen and (max-width: 360px) {
+    .ctrl-btn {
+        padding: 8px 16px;
+        font-size: 14px;
+    }
+
+    .ctrl-btn.primary {
+        padding: 10px 24px;
+    }
+
+    .jiao-btn {
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+}
+
+@media screen and (min-width: 768px) {
+    .modal-content {
+        max-width: 400px;
+    }
+
+    .ctrl-btn {
+        padding: 12px 32px;
+        font-size: 18px;
+    }
+}
+
+/* 横屏适配 */
+@media screen and (orientation: landscape) and (max-height: 500px) {
+    .game-header {
+        height: 36px;
+        padding: 4px 12px;
+    }
+
+    .game-title {
+        font-size: 16px;
+    }
+
+    .game-controls {
+        padding: 6px 16px;
+    }
+
+    .ctrl-btn {
+        padding: 8px 20px;
+        font-size: 14px;
+    }
+}
+
+/* 安全区域适配 */
+@supports (padding: env(safe-area-inset-top)) {
+    .game-header {
+        padding-top: max(8px, env(safe-area-inset-top));
+    }
+}
+
+/* ==================================================================== */
+/* ===================  高级赌场风 · 样式覆盖层  ====================== */
+/* ==================================================================== */
+
+body[data-theme="guofeng"] {
+    background-attachment: fixed;
+}
+
+/* ---------- 顶部栏 ---------- */
+body[data-theme="guofeng"] .game-header {
+    background: linear-gradient(180deg, rgba(5, 18, 10, 0.94) 0%, rgba(5, 18, 10, 0.10) 100%);
+    border-bottom: 1px solid rgba(232, 192, 60, 0.60);
+    box-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+}
+
+.header-left, .header-right {
+    width: 92px;
+    min-width: 92px;
+}
+.header-right {
+    gap: 4px;
+}
+
+.game-title {
+    font-size: 20px;
+    letter-spacing: 6px;
+    text-indent: 6px;
+    font-weight: 800;
+    background: linear-gradient(180deg, #fceeb0 0%, #e6c25e 48%, #b8881f 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.55));
+}
+
+body[data-theme="guofeng"] .icon-btn {
+    background: rgba(0, 0, 0, 0.22);
+    border: 1px solid rgba(217, 185, 85, 0.30);
+}
+
+/* ---------- 退出按钮 ---------- */
+.exit-btn {
+    padding: 6px 15px;
+    border-radius: 15px;
+    font-size: 13px;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    color: #f4e2a6;
+    background: linear-gradient(180deg, rgba(70, 52, 24, 0.6), rgba(38, 26, 12, 0.6));
+    border: 1px solid rgba(217, 185, 85, 0.5);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    transition: all 0.15s ease;
+}
+.exit-btn:active {
+    transform: translateY(1px);
+    filter: brightness(0.92);
+}
+
+/* ---------- 底部控制栏 ---------- */
+body[data-theme="guofeng"] .game-controls {
+    background: linear-gradient(0deg, rgba(5, 18, 10, 0.96) 0%, rgba(5, 18, 10, 0.10) 100%);
+    border-top: 1px solid rgba(232, 192, 60, 0.60);
+}
+
+/* ---------- 立体可按压按钮（不改 padding 以保留响应式） ---------- */
+body[data-theme="guofeng"] .ctrl-btn {
+    color: #f4e2a6;
+    background: linear-gradient(180deg, #3d4d3c 0%, #20301f 100%);
+    border: 1px solid rgba(217, 185, 85, 0.4);
+    box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45), 0 5px 12px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    letter-spacing: 1px;
+}
+body[data-theme="guofeng"] .ctrl-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+body[data-theme="guofeng"] .ctrl-btn.primary {
+    color: #3a2a05;
+    background: linear-gradient(180deg, #f7df96 0%, #e2bb52 46%, #c79a2c 100%);
+    border: 1px solid #f3e2a0;
+    box-shadow: 0 3px 0 #8a6a18, 0 6px 14px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+body[data-theme="guofeng"] .ctrl-btn.primary:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #8a6a18, 0 2px 7px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- 弹窗整体（深色描金面板） ---------- */
+body[data-theme="guofeng"] .modal-content {
+    color: #f3e9cf;
+    border: 2px solid rgba(232, 192, 60, 0.85);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.70), 0 0 40px rgba(30, 160, 80, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.09);
+}
+body[data-theme="guofeng"] .modal-content h2,
+body[data-theme="guofeng"] .modal-content h3 {
+    color: #f6e7b0;
+    letter-spacing: 1px;
+}
+body[data-theme="guofeng"] .stat-row {
+    border-bottom: 1px solid rgba(217, 185, 85, 0.18);
+}
+
+body[data-theme="guofeng"] .start-btn {
+    background: linear-gradient(180deg, #f7df96 0%, #e2bb52 46%, #c79a2c 100%);
+    color: #3a2a05;
+    border: 1px solid #f3e2a0;
+    box-shadow: 0 4px 0 #8a6a18, 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+    text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+body[data-theme="guofeng"] .start-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 1px 0 #8a6a18, 0 3px 10px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+/* ---------- 叫分面板：不再模糊/遮挡手牌（修复手牌模糊） ---------- */
+#jiaofen-modal {
+    background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    align-items: center;
+    pointer-events: none;
+}
+#jiaofen-modal .modal-content {
+    pointer-events: auto;
+    max-width: 340px;
+    padding: 18px 20px 20px;
+    border-radius: 18px;
+    background: linear-gradient(165deg, rgba(22, 88, 50, 0.97) 0%, rgba(8, 38, 22, 0.97) 100%);
+    border: 2px solid rgba(232, 192, 60, 0.85);
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.65), 0 0 30px rgba(30, 160, 80, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+}
+
+.jiaofen-btns {
+    gap: 8px;
+}
+body[data-theme="guofeng"] .jiao-btn {
+    border: 1.5px solid rgba(217, 185, 85, 0.85);
+    color: #f4e2a6;
+    background: linear-gradient(180deg, rgba(61, 77, 60, 0.92), rgba(20, 30, 20, 0.92));
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+}
+body[data-theme="guofeng"] .jiao-btn:hover:not(.disabled),
+body[data-theme="guofeng"] .jiao-btn:active:not(.disabled) {
+    background: linear-gradient(180deg, #f7df96 0%, #e2bb52 46%, #c79a2c 100%);
+    color: #3a2a05;
+    border-color: #f3e2a0;
+}
+
+/* ---------- 退出确认弹窗 ---------- */
+.exit-modal-content {
+    max-width: 300px;
+}
+.exit-tip {
+    margin: 6px 0 20px;
+    opacity: 0.72;
+    font-size: 13px;
+}
+
+/* ---------- 提示消息 ---------- */
+body[data-theme="guofeng"] .toast {
+    background: linear-gradient(180deg, rgba(28, 77, 46, 0.96), rgba(11, 42, 24, 0.96));
+    color: #f6e7b0;
+    border: 1px solid rgba(217, 185, 85, 0.55);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    font-weight: 600;
+    letter-spacing: 1px;
+}

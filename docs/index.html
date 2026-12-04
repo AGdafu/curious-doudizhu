@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="screen-orientation" content="portrait">
+    <title>斗地主 | Dou Di Zhu</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-theme="guofeng">
+    <div id="app">
+        <!-- 顶部信息栏（置于容器之前，flex 列布局下固定在最上方，退出按钮即左上角） -->
+        <header class="game-header">
+            <div class="header-left">
+                <button id="exit-btn" class="exit-btn" title="退出游戏">退出</button>
+            </div>
+            <div class="header-center">
+                <h1 class="game-title">斗地主</h1>
+            </div>
+            <div class="header-right">
+                <button id="settings-btn" class="icon-btn">⚙️</button>
+                <button id="sound-btn" class="icon-btn active">🔊</button>
+            </div>
+        </header>
+
+        <!-- 游戏容器 -->
+        <div id="game-container" class="game-container"></div>
+
+        <!-- 底部控制栏 -->
+        <footer class="game-controls" id="game-controls">
+            <button id="hint-btn" class="ctrl-btn">提示</button>
+            <button id="play-btn" class="ctrl-btn primary">出牌</button>
+            <button id="pass-btn" class="ctrl-btn">不出</button>
+        </footer>
+
+        <!-- 开始弹窗 -->
+        <div id="start-modal" class="modal">
+            <div class="modal-content start-modal">
+                <h2>🃏 斗地主</h2>
+                <p class="subtitle">经典三人斗地主</p>
+                
+                <!-- 进入即一张牌桌，点开始 → 发牌动画 → 叫分 -->
+
+                <button id="start-btn" class="start-btn">开始游戏</button>
+            </div>
+        </div>
+
+        <!-- 叫分弹窗 -->
+        <div id="jiaofen-modal" class="modal hidden">
+            <div class="modal-content jiaofen-modal">
+                <h3>请叫分</h3>
+                <div class="jiaofen-btns">
+                    <button id="jiao-0" class="jiao-btn">不叫</button>
+                    <button id="jiao-1" class="jiao-btn">1分</button>
+                    <button id="jiao-2" class="jiao-btn">2分</button>
+                    <button id="jiao-3" class="jiao-btn">3分</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 游戏结束弹窗 -->
+        <div id="gameover-modal" class="modal hidden">
+            <div class="modal-content gameover-modal">
+                <h2 id="gameover-title">恭喜获胜</h2>
+                <p id="gameover-info" class="gameover-info"></p>
+                <div class="modal-btns">
+                    <button id="play-again-btn" class="ctrl-btn primary">再来一局</button>
+                    <button id="back-menu-btn" class="ctrl-btn">返回主菜单</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 设置弹窗 -->
+        <div id="settings-modal" class="modal hidden">
+            <div class="modal-content settings-modal">
+                <h3>设置</h3>
+                <div class="setting-item">
+                    <label>主题风格</label>
+                    <select id="theme-select">
+                        <option value="guofeng">国风</option>
+                        <option value="cartoon">卡通</option>
+                    </select>
+                </div>
+                <div class="setting-item">
+                    <label>AI难度</label>
+                    <select id="difficulty-select">
+                        <option value="1">简单</option>
+                        <option value="2" selected>中等</option>
+                        <option value="3">困难</option>
+                    </select>
+                </div>
+                <button class="ctrl-btn close-settings-btn">确定</button>
+            </div>
+        </div>
+
+        <!-- 退出确认弹窗 -->
+        <div id="exit-modal" class="modal hidden">
+            <div class="modal-content exit-modal-content">
+                <h3>退出游戏？</h3>
+                <p class="exit-tip">当前牌局进度不会保存</p>
+                <div class="modal-btns">
+                    <button id="exit-confirm-btn" class="ctrl-btn primary">确定退出</button>
+                    <button id="exit-cancel-btn" class="ctrl-btn">继续游戏</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 提示消息 -->
+        <div id="toast" class="toast hidden"></div>
+
+        <!-- 炸弹特效容器 -->
+        <div id="effects-container"></div>
+    </div>
+
+    <script src="js/gameRules.js"></script>
+    <script src="js/aiLogic.js"></script>
+    <script src="js/cardUI.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/sound.js"></script>
+    <script src="js/effects.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>
+<script>
+// 好奇游乐场积分对战桥接：检测游戏结束弹窗，通知父窗口
+(function() {
+  var reported = false;
+  var observer = new MutationObserver(function() {
+    var modal = document.getElementById('gameover-modal');
+    if (modal && !modal.classList.contains('hidden')) {
+      var title = document.getElementById('gameover-title');
+      var won = title && title.textContent.includes('获胜');
+      var params = new URLSearchParams(window.location.search);
+      if (params.get('battle') === '1') {
+        // 付费模式隐藏"再来一局"，防止跳过付费流程刷积分
+        var playAgainBtn = document.getElementById('play-again-btn');
+        if (playAgainBtn) playAgainBtn.style.display = 'none';
+        // 只上报一次，避免弹窗重现时重复发奖
+        if (!reported) {
+          reported = true;
+          window.parent.postMessage({ type: 'arcade-ddz-result', result: won ? 'win' : 'lose' }, '*');
+        }
+      }
+    }
+  });
+  var check = function() {
+    var m = document.getElementById('gameover-modal');
+    if (m) { observer.observe(m, { attributes: true, attributeFilter: ['class'] }); }
+    else { setTimeout(check, 500); }
+  };
+  check();
+})();
+</script>
